@@ -1,0 +1,8 @@
+{
+  "name": "Local",
+  "name_highlight": "Video Generator",
+  "tagline": "Short video clips made on your own PC",
+  "logo": "logo.svg",
+  "about_image": "logo.svg",
+  "colors": {"accent": "#2f7de1", "accent_light": "#8fc2ff", "highlight": "#19c2b5", "highlight_light": "#6ff0e3"}
+}

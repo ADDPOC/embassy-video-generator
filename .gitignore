@@ -1,0 +1,19 @@
+# Only the files listed here are shared. Models, clips, the installed programs and projects stay on this PC.
+/*
+!/.gitignore
+!/README.md
+!/CREDITS.md
+!/LICENSE
+!/start-comfyui.bat
+!/open-comfyui.bat
+!/make_clip.py
+!/gpu_check.py
+!/test_clip.py
+!/app/
+!/Start Video Generator.bat
+!/REBRANDING.md
+!/workflows/
+!/licenses/
+*.safetensors
+*.mp4
+__pycache__/

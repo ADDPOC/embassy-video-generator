@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Generator</title><link rel="icon" id="favicon" href="/brand/logo">
+<style>
+/* The four brand colors come from brand.json (see REBRANDING.md). Fonts ship with Windows, so nothing loads from the internet. */
+:root{--bg:#08060d;--panel:#13101b;--panel2:#181325;--line:#2e2642;--text:#f2eff9;--dim:#a69dbc;--accent:#2f7de1;--accent2:#8fc2ff;--hi:#19c2b5;--hi2:#6ff0e3;--ok:#46d39a;--field:#0c0912;
+--display:Bahnschrift,"Segoe UI",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:radial-gradient(1100px 460px at 50% -180px,color-mix(in srgb,var(--accent) 30%,#08060d),transparent 70%),var(--bg)}
+a{color:var(--accent2)}button{font:inherit;color:var(--text);cursor:pointer}:focus-visible{outline:2px solid var(--hi2);outline-offset:2px}
+header{position:relative;display:flex;align-items:center;gap:14px;padding:12px 28px;background:rgba(10,7,18,.92)}
+header:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,var(--accent) 20%,var(--hi2) 50%,var(--accent) 80%,transparent)}
+header img{width:44px;height:44px}.name{font:600 21px/1.1 var(--display);letter-spacing:.02em}.name b{color:var(--hi2);font-weight:600}.name small{display:block;margin-top:3px;font:400 13px "Segoe UI";letter-spacing:0;color:var(--dim)}
+nav{margin-left:auto;display:flex;gap:6px;align-items:center}nav a{padding:8px 14px;border-radius:8px;color:var(--dim);text-decoration:none}nav a:hover{color:var(--text);background:#1c1728}nav a.on{color:var(--hi2);background:color-mix(in srgb,var(--accent) 22%,#0c0a12)}
+.status{display:flex;align-items:center;gap:8px;margin-left:10px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;font-size:13px}.status i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+main{max-width:1440px;margin:0 auto;padding:24px 28px}.cols{display:grid;grid-template-columns:minmax(380px,5fr) 7fr;gap:22px}@media(max-width:940px){.cols{grid-template-columns:1fr}}
+section{background:linear-gradient(180deg,var(--panel2),var(--panel) 80px);border:1px solid var(--line);border-radius:14px;padding:20px}
+h2{margin:0 0 14px;font:600 18px var(--display);color:var(--hi2)}label,.lab{display:block;margin:16px 0 6px;font-size:13px;color:var(--dim)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:10px}.seg button{border:0;background:none;padding:9px;border-radius:7px;color:var(--dim)}.seg button.on{background:color-mix(in srgb,var(--accent) 45%,#0c0a12);color:#fff;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 75%,#0c0a12)}
+textarea{width:100%;min-height:104px;padding:12px;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;resize:vertical}
+.pic{display:flex;gap:14px;align-items:center;padding:10px;background:var(--field);border:1px dashed color-mix(in srgb,var(--accent) 45%,#1a1a1a);border-radius:10px}.pic img{width:132px;border-radius:6px;display:block}.pic span{display:block;color:var(--dim);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.go{width:100%;margin-top:20px;padding:14px;border:0;border-radius:10px;font:600 17px var(--display);color:#1a1002;background:linear-gradient(180deg,var(--hi2),var(--hi))}.go:hover{filter:brightness(1.07)}
+.note{margin:10px 0 0;font-size:13px;color:var(--dim);text-align:center}
+.screen{position:relative;border-radius:10px;overflow:hidden;background:#000}.screen img{display:block;width:100%;opacity:.8}.play{position:absolute;inset:0;margin:auto;width:66px;height:66px;border-radius:50%;border:2px solid var(--hi2);background:rgba(8,6,13,.7);color:var(--hi2);font-size:22px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}.meta div{flex:1;min-width:200px}.meta strong{display:block}.meta span{color:var(--dim);font-size:13px}.meta button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#1c1728}
+.lib{margin-top:22px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.clip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.clip strong{display:block;margin-top:8px;font-weight:600}.clip span{font-size:13px;color:var(--dim)}
+footer{max-width:1440px;margin:0 auto;padding:4px 28px 26px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.about{display:none;grid-template-columns:320px 1fr;gap:34px;align-items:center;max-width:1040px;margin:26px auto}.about .big{width:100%;border-radius:14px}.about h1{margin:0 0 8px;font:600 34px/1.15 var(--display)}.about h1 b{color:var(--hi2);font-weight:600}.about p{max-width:62ch;margin:0 0 14px}.credit{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}.credit strong{color:var(--text)}
+@media(max-width:760px){header{flex-wrap:wrap;padding:12px 18px}nav{margin-left:0;width:100%}.status{margin-left:auto}main{padding:18px}.about{grid-template-columns:1fr}.about .big{max-width:300px}}
+[hidden]{display:none!important}
+input[type=text]{width:100%;padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit}
+.seg button:hover:not(.on){color:var(--text)}.pic{width:100%;text-align:left;cursor:pointer;color:var(--text);min-height:76px}.pic:hover,.pic.over{border-color:var(--hi2)}.pic img{max-height:120px;object-fit:contain}
+.go:disabled{opacity:.55;cursor:default}.err{margin:12px 0 0;color:#ff9aa9;font-size:14px}
+.screen video{display:block;width:100%;max-height:62vh;background:#000}.empty{padding:70px 20px;text-align:center;color:var(--dim)}
+.meta button:hover{border-color:var(--hi2)}.meta p{flex-basis:100%;margin:0;color:var(--dim);font-size:14px;overflow-wrap:anywhere}
+.clip{display:block;width:100%;padding:0;border:0;background:none;text-align:left}.clip:hover img,.clip.on img{border-color:var(--hi2)}.clip strong{overflow-wrap:anywhere}
+.jobs{margin-bottom:22px}.job{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:10px 0}.job+.job{border-top:1px solid var(--line)}.job span{color:var(--dim);font-size:14px}.job button{grid-row:1/3;grid-column:2;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#1c1728}.job .bar{grid-column:1/-1;height:6px;margin-top:6px;border-radius:9px;background:var(--field);overflow:hidden}.job .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--hi2));transition:width .6s}
+.status.wait i{background:var(--hi)}.status.off i{background:#ff5d73}
+.update{margin-bottom:22px;border-color:var(--hi);background:linear-gradient(180deg,color-mix(in srgb,var(--hi) 22%,#0c0a12),color-mix(in srgb,var(--hi) 10%,#0c0a12))}.update strong{color:var(--hi2)}
+.about{display:grid}
+.pic{cursor:default;display:flex;flex-wrap:wrap}.pictext{flex:1;min-width:150px}.picbtns{display:flex;gap:8px;flex-wrap:wrap}
+button.small{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#1c1728;font-size:14px}button.small:hover{border-color:var(--hi2)}
+button.gold{border:0;color:#1a1002;font-weight:600;background:linear-gradient(180deg,var(--hi2),var(--hi))}
+.vidbox{margin-top:10px;padding:10px;background:var(--field);border:1px solid var(--line);border-radius:10px}.vidbox video{display:block;width:100%;max-height:260px;border-radius:6px;background:#000}
+.vidbox input[type=range]{width:100%;margin:10px 0 4px;accent-color:var(--hi)}.vidrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.vidrow span{flex:1;color:var(--dim);font-size:13px}.vidrow.end{justify-content:flex-end;margin-top:18px}
+.hint{margin:8px 0 0;color:var(--dim);font-size:13px}
+.meta button.danger{color:#ff9aa9}.meta button.danger:hover{border-color:#ff5d73}
+dialog{max-width:440px;padding:22px 24px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#221a36,#14101e);color:var(--text)}dialog::backdrop{background:rgba(4,2,10,.7)}dialog h2{margin-bottom:8px}dialog p{margin:0;color:var(--dim)}
+button.dangerfill{background:#a3182f;border-color:#d8324d;color:#fff}button.dangerfill:hover{background:#c01f3a}.about[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.job .bar i{transition:none}}
+</style></head><body>
+<header><img src="/brand/logo" alt=""><div class="name"><span class="bName"></span> <b class="bHigh"></b><small id="bTag"></small></div>
+<nav><a class="on" id="navHome" href="#">Create</a><a id="editor" href="http://127.0.0.1:8188" target="_blank" rel="noopener">Advanced editor</a><a id="navAbout" href="#about">About</a><div class="status wait" id="status" role="status"><i></i><span>Starting</span></div></nav></header>
+<main>
+<section class="update" id="update" hidden role="alert"><strong>Almost updated.</strong> Close the <span class="bFull"></span> window in your taskbar, then open it again from the desktop icon. Until then, Delete and some new buttons will not work.</section>
+<div id="home"><section class="jobs" id="jobs" hidden aria-label="Clips being made"></section>
+<div class="cols"><section><h2>New clip</h2><form id="form">
+<div class="seg" data-name="mode"><button type="button" data-v="text">From text</button><button type="button" data-v="picture">From a picture or video</button></div>
+<div id="picBox" hidden><span class="lab">Starting picture</span>
+<div class="pic" id="drop"><img id="picImg" alt="" hidden><div class="pictext"><b id="picName">No picture yet</b><span id="picHint">Choose a picture or a video, or drop one here.</span></div>
+<div class="picbtns"><button type="button" class="small" id="pick">Choose a file</button><button type="button" class="small" id="unpick" hidden>Remove</button></div></div>
+<div id="vidBox" class="vidbox" hidden><video id="ref" muted playsinline preload="auto"></video>
+<input type="range" id="scrub" min="0" max="1000" value="1000" aria-label="Frame to start from">
+<div class="vidrow"><span id="vidTime"></span><button type="button" class="small" id="firstF">First frame</button><button type="button" class="small" id="lastF">Last frame</button></div>
+<div class="vidrow"><button type="button" class="small gold" id="useF">Use this frame</button><button type="button" class="small" id="noVid">Cancel</button></div>
+<p class="hint">The clip starts from the frame you pick. To continue a shot, use its last frame.</p></div>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,video/quicktime,.mov,.m4v" hidden></div>
+<label for="prompt">What should happen?</label><textarea id="prompt" maxlength="4000" placeholder="Describe the scene and the movement"></textarea>
+<label for="title">Name (optional)</label><input type="text" id="title" maxlength="80">
+<div class="two"><div><span class="lab">Shape</span><div class="seg" data-name="shape"><button type="button" data-v="wide">Wide</button><button type="button" data-v="tall">Tall</button></div></div><div><span class="lab">Quality</span><div class="seg" data-name="quality"><button type="button" data-v="draft">Draft</button><button type="button" data-v="final">Final</button></div></div></div>
+<button class="go" id="go">Make this clip</button><p class="err" id="err" role="alert" hidden></p><p class="note" id="note"></p></form></section>
+<section><h2 id="viewHead">Latest clip</h2><div class="screen" id="screen"><video id="video" controls loop playsinline hidden></video><div class="empty" id="empty">Your clips will play here.</div></div>
+<div class="meta" id="meta" hidden><div><strong id="mTitle"></strong><span id="mInfo"></span></div><button id="again" type="button"></button><button id="cont" type="button" hidden>Continue from this clip</button><button id="folder" type="button">Open folder</button><button id="del" type="button" class="danger">Delete</button><p id="mPrompt"></p></div></section></div>
+<section class="lib"><h2>Your clips</h2><div class="grid" id="grid"></div></section></div>
+<div class="about" id="about" hidden><img class="big" src="/brand/about" alt="">
+<div><h1><span class="bName"></span> <b class="bHigh"></b></h1><p>Turn a sentence or a picture into a short video clip. Everything is made on this PC, and your prompts and pictures stay here.</p>
+<div class="credit"><p><strong>Built on ComfyUI.</strong> ComfyUI was created by comfyanonymous and is developed by Comfy Org and its contributors. It is free software, copyright its authors, under the GNU General Public License version 3. It comes with no warranty. <span class="bFull"></span> is not affiliated with or endorsed by the ComfyUI project or Comfy Org. ComfyUI is a trademark of its owner.</p>
+<p>Clips are made with the Wan 2.1 and Wan 2.2 video models, under the Apache License 2.0.</p><p><a href="/licenses/comfyui" target="_blank">Read the ComfyUI license</a> &nbsp; <a href="https://github.com/Comfy-Org/ComfyUI" target="_blank" rel="noopener">ComfyUI source code</a> &nbsp; <a href="/credits" target="_blank">All credits</a></p></div></div></div>
+</main>
+<dialog id="ask"><h2 id="askHead"></h2><p id="askText"></p><div class="vidrow end"><button type="button" class="small" id="askNo">Keep it</button><button type="button" class="small dangerfill" id="askYes"></button></div></dialog><footer><span class="bFull"></span><a href="#about">Built on ComfyUI</a></footer>
+<script>
+const $ = id => document.getElementById(id)
+let brandName = 'Video Generator'
+fetch('/brand').then(r => r.json()).then(b => {
+  brandName = [b.name, b.name_highlight].filter(Boolean).join(' ')
+  document.querySelectorAll('.bName').forEach(e => e.textContent = b.name || '')
+  document.querySelectorAll('.bHigh').forEach(e => e.textContent = b.name_highlight || '')
+  document.querySelectorAll('.bFull').forEach(e => e.textContent = brandName)
+  $('bTag').textContent = b.tagline || ''
+  const c = b.colors || {}, root = document.documentElement.style
+  for (const [key, v] of [['accent', '--accent'], ['accent_light', '--accent2'], ['highlight', '--hi'], ['highlight_light', '--hi2']])
+    if (/^#[0-9a-f]{6}$/i.test(c[key] || '')) root.setProperty(v, c[key])
+  document.title = brandName
+}).catch(() => document.querySelectorAll('.bFull, .bHigh').forEach(e => e.textContent = 'Video Generator'))
+const form = {mode: 'text', shape: 'wide', quality: 'draft', picture: null, seed: null}
+let last = null, shown = null, follow = true, timer, first = true
+
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e }
+const minutes = s => s < 50 ? 'less than a minute' : Math.round(s / 60) <= 1 ? 'about 1 minute' : `about ${Math.round(s / 60)} minutes`
+
+async function send(path, body, raw) {
+  const r = await fetch(path, {method: 'POST', headers: {'X-Local-App': '1', 'Content-Type': raw ? 'application/octet-stream' : 'application/json'}, body: raw || JSON.stringify(body || {})})
+  const out = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(out.error || (r.status === 413 ? 'That picture is too big. The limit is 40 MB.' : 'That did not work.'))
+  return out
+}
+function fail(message) { $('err').textContent = message || ''; $('err').hidden = !message }
+
+function paintForm() {
+  document.querySelectorAll('.seg').forEach(seg => seg.querySelectorAll('button').forEach(b => {
+    const on = form[seg.dataset.name] === b.dataset.v
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on)
+  }))
+  $('picBox').hidden = form.mode !== 'picture'
+  $('picImg').hidden = !form.picture
+  if (form.picture) $('picImg').src = '/picture/' + form.picture
+  $('picName').textContent = form.picture ? (form.picName || 'Picture added') : 'No picture yet'
+  $('picHint').textContent = form.picture ? 'It is cropped to fill the frame.' : 'Choose a picture or a video, or drop one here.'
+  $('pick').textContent = form.picture ? 'Replace' : 'Choose a file'
+  $('unpick').hidden = !form.picture
+  if (last) {
+    const t = minutes(last.estimates[form.mode][form.quality])
+    $('note').textContent = `${t[0].toUpperCase() + t.slice(1)} for 5 silent seconds. It runs on this PC.` + (form.seed != null ? ' Keeps the look of the clip you picked.' : '')
+  }
+}
+document.querySelectorAll('.seg').forEach(seg => seg.addEventListener('click', e => {
+  const v = e.target.dataset.v; if (!v) return
+  form[seg.dataset.name] = v
+  if (seg.dataset.name !== 'quality') form.seed = null
+  fail(); paintForm()
+}))
+$('prompt').addEventListener('input', () => { form.seed = null; fail(); paintForm() })
+
+async function usePicture(file, label) {
+  if (!file) return
+  fail(); $('picName').textContent = 'Adding the picture'
+  try { form.picture = (await send('/api/picture', null, file)).picture; form.picName = label || file.name; form.seed = null; closeVideo() }
+  catch (e) { fail(e.message) }
+  paintForm()
+}
+// A video is never uploaded: the browser shows it, and only the frame you pick is sent as a picture
+let vidUrl = null
+function closeVideo() {
+  $('vidBox').hidden = true; $('ref').removeAttribute('src'); $('ref').load()
+  if (vidUrl) URL.revokeObjectURL(vidUrl); vidUrl = null
+}
+function openVideo(src, name, local) {
+  closeVideo(); fail()
+  if (local) vidUrl = src
+  $('ref').dataset.name = name; $('ref').src = src; $('vidBox').hidden = false
+  $('vidTime').textContent = 'Loading the video'
+}
+const clock = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`
+function seekTo(fraction) {
+  const v = $('ref'); if (!v.duration) return
+  $('scrub').value = Math.round(fraction * 1000)
+  v.currentTime = Math.max(0, Math.min(v.duration - 0.04, fraction * v.duration))
+}
+$('ref').onloadedmetadata = () => seekTo(1)
+$('ref').onseeked = () => { const v = $('ref'); $('vidTime').textContent = `Frame at ${clock(v.currentTime)} of ${clock(v.duration)}` }
+$('ref').onerror = () => { if ($('vidBox').hidden) return; closeVideo(); fail('This video cannot be opened here. Save it as an MP4 (H.264) and try again.') }
+$('scrub').oninput = e => seekTo(e.target.value / 1000)
+$('firstF').onclick = () => seekTo(0)
+$('lastF').onclick = () => seekTo(1)
+$('noVid').onclick = closeVideo
+$('useF').onclick = () => {
+  const v = $('ref'), c = document.createElement('canvas')
+  if (!v.videoWidth) return
+  c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0)
+  const label = `Frame at ${clock(v.currentTime)} of ${v.dataset.name}`
+  $('useF').disabled = true
+  c.toBlob(async b => { await usePicture(new File([b], 'frame.png', {type: 'image/png'}), label); $('useF').disabled = false }, 'image/png')
+}
+function useFile(file) {
+  if (!file) return
+  form.mode = 'picture'; paintForm()
+  if (file.type.startsWith('video/') || /\.(mp4|m4v|mov|webm)$/i.test(file.name)) openVideo(URL.createObjectURL(file), file.name, true)
+  else usePicture(file)
+}
+$('pick').onclick = () => $('file').click()
+$('unpick').onclick = () => { form.picture = null; form.picName = null; form.seed = null; fail(); paintForm() }
+$('file').onchange = e => { useFile(e.target.files[0]); e.target.value = '' }
+addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over') })
+addEventListener('dragleave', () => $('drop').classList.remove('over'))
+addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); useFile(e.dataTransfer.files[0]) })
+
+$('form').onsubmit = async e => {
+  e.preventDefault(); fail(); $('go').disabled = true
+  try { await send('/api/job', {...form, prompt: $('prompt').value, title: $('title').value}); $('title').value = ''; form.seed = null; follow = true; paintForm(); await refresh(); $('jobs').scrollIntoView({block: 'nearest'}) }
+  catch (err) { fail(err.message) }
+  $('go').disabled = false
+}
+
+function show(clip) {
+  const changed = !shown || shown.id !== clip.id
+  shown = clip
+  if (changed) { $('video').src = '/video/' + clip.id; $('video').poster = '/thumb/' + clip.id }
+  $('video').hidden = false; $('empty').hidden = true; $('meta').hidden = false
+  $('viewHead').textContent = last.clips[0] && last.clips[0].id === clip.id ? 'Latest clip' : 'Selected clip'
+  $('mTitle').textContent = clip.title
+  const s = clip.settings
+  $('mInfo').textContent = `${Math.round(clip.seconds)} seconds, ${clip.width} × ${clip.height}` + (s ? `, ${s.quality}` : '') + (clip.label ? `, ${clip.label}` : '')
+  $('mPrompt').textContent = s ? s.prompt : ''; $('mPrompt').hidden = !s
+  $('cont').hidden = false
+  $('del').textContent = clip.deletable ? 'Delete' : 'Remove from list'
+  $('again').hidden = !s; $('again').textContent = s && s.quality === 'draft' ? 'Set up the final version' : 'Set up another version'
+  document.querySelectorAll('.clip').forEach(c => c.classList.toggle('on', c.dataset.id === clip.id))
+}
+$('again').onclick = () => {
+  const s = shown.settings
+  Object.assign(form, {mode: s.mode, shape: s.shape, quality: 'final', picture: s.picture || null, seed: s.quality === 'draft' ? s.seed : null})
+  $('prompt').value = s.prompt; $('title').value = shown.title; fail(); paintForm()
+  $('go').scrollIntoView({block: 'center'}); $('go').focus()
+}
+$('cont').onclick = () => {
+  Object.assign(form, {mode: 'picture', picture: null, picName: null, seed: null, shape: shown.height > shown.width ? 'tall' : 'wide'})
+  $('title').value = ''; paintForm(); openVideo('/video/' + shown.id, shown.title, false)
+  $('picBox').scrollIntoView({block: 'center'})
+}
+$('askNo').onclick = () => $('ask').close()
+function ask(head, text, yes) {
+  $('askHead').textContent = head; $('askText').textContent = text; $('askYes').textContent = yes
+  $('ask').showModal(); $('askNo').focus()
+  return new Promise(done => { $('askYes').onclick = () => { $('ask').close(); done(true) }; $('ask').onclose = () => done(false) })
+}
+$('del').onclick = async () => {
+  const clip = shown, here = clip.deletable
+  const ok = await ask(here ? `Delete "${clip.title}"?` : `Remove "${clip.title}" from the list?`,
+    here ? 'The video goes to the Recycle Bin, so you can still get it back from there.' : 'The video stays in its own folder. Only this list stops showing it.',
+    here ? 'Delete' : 'Remove')
+  if (!ok) return
+  if (shown && shown.id === clip.id) { $('video').pause(); $('video').removeAttribute('src'); $('video').load(); shown = null }
+  if ($('ref').getAttribute('src') === '/video/' + clip.id) closeVideo()
+  await new Promise(r => setTimeout(r, 300))
+  try { await send(`/api/clip/${clip.id}/delete`); follow = true; await refresh() }
+  catch (e) { fail(e.message); await refresh() }
+}
+function noClip() { $('video').hidden = true; $('empty').hidden = false; $('meta').hidden = true; $('viewHead').textContent = 'Latest clip' }
+$('folder').onclick = () => send(`/api/clip/${shown.id}/folder`).catch(() => {})
+
+let gridKey = ''
+function paintClips() {
+  const key = last.clips.map(c => c.id + c.title).join()
+  if (key !== gridKey) {
+    gridKey = key
+    $('grid').replaceChildren(...last.clips.map(c => {
+      const b = el('button', null, 'clip'); b.type = 'button'; b.dataset.id = c.id
+      const i = el('img'); i.src = '/thumb/' + c.id; i.alt = ''; i.loading = 'lazy'
+      b.append(i, el('strong', c.title), el('span', c.label || new Date(c.made * 1000).toLocaleDateString(undefined, {month: 'long', day: 'numeric'})))
+      b.onclick = () => { follow = last.clips[0].id === c.id; show(c); $('viewHead').scrollIntoView({block: 'nearest'}); $('video').play().catch(() => {}) }
+      return b
+    }))
+    if (!last.clips.length) $('grid').append(el('span', 'Nothing here yet. Your first clip will show up when it is done.', 'note'))
+  }
+  const pick = follow || !shown ? last.clips[0] : last.clips.find(c => c.id === shown.id) || last.clips[0]
+  if (pick) show(pick); else noClip()
+}
+let dismissed = new Set()
+function paintJobs() {
+  const live = last.jobs.filter(j => (['waiting', 'working', 'failed'].includes(j.state)) && !dismissed.has(j.id))
+  $('jobs').hidden = !live.length
+  const focused = document.activeElement && document.activeElement.dataset.job
+  $('jobs').replaceChildren(...live.map(j => {
+    const row = el('div', null, 'job'), b = el('button', j.state === 'failed' ? 'Dismiss' : 'Cancel')
+    b.type = 'button'; b.dataset.job = j.id
+    b.onclick = () => j.state === 'failed' ? (dismissed.add(j.id), paintJobs()) : send(`/api/job/${j.id}/cancel`).then(refresh, () => {})
+    const text = j.state === 'waiting' ? 'Waiting for the clip before it' : j.state === 'failed' ? j.error
+      : j.stage + (j.stage === 'Making the clip' ? `, step ${j.step} of ${j.steps}, ${minutes(j.left)} left` : '')
+    row.append(el('strong', j.title), el('span', text), b)
+    if (j.state === 'working') { const bar = el('div', null, 'bar'), i = el('i'); i.style.width = j.percent + '%'; bar.append(i); row.append(bar) }
+    return row
+  }))
+  if (focused) { const b = document.querySelector(`[data-job="${focused}"]`); if (b) b.focus() }
+  document.title = (live[0] && live[0].state === 'working' ? `${live[0].percent}% ` : '') + brandName
+}
+async function refresh() {
+  clearTimeout(timer)
+  let kind = 'off', text = 'Closed'
+  try {
+    last = await (await fetch('/api/state')).json()
+    $('update').hidden = last.version === 3
+    const busy = last.jobs.some(j => j.state === 'working')
+    kind = busy || last.comfy === 'starting' ? 'wait' : last.comfy === 'ready' ? '' : 'off'
+    text = busy ? 'Working' : last.comfy === 'starting' ? 'Starting' : last.comfy === 'ready' ? 'Ready' : 'ComfyUI is off'
+    if (first) { first = false; paintForm() }
+    paintJobs(); paintClips()
+  } catch (e) { fail(e instanceof TypeError ? 'The program is closed. Open it again from the desktop icon.' : e.message) }
+  $('status').className = 'status ' + kind; $('status').querySelector('span').textContent = text
+  timer = setTimeout(refresh, 2500)
+}
+function route() {
+  const about = location.hash === '#about'
+  $('about').hidden = !about; $('home').hidden = about
+  $('navAbout').classList.toggle('on', about); $('navHome').classList.toggle('on', !about); scrollTo(0, 0)
+}
+addEventListener('hashchange', route); route(); paintForm(); refresh()
+</script></body></html>
